@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Diary</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #6d5dfc;
+            --secondary-color: #8f7ffb;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #e1e4e8;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --accent-color: #ff6b6b;
+        }
+
+        body.dark-mode {
+            --primary-color: #8a7cff;
+            --secondary-color: #6d5dfc;
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #e6e6e6;
+            --border-color: #2d3748;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --accent-color: #ff8787;
+        }
+
+        body.nature-mode {
+            --primary-color: #4caf50;
+            --secondary-color: #81c784;
+            --bg-color: #e8f5e9;
+            --card-bg: #ffffff;
+            --text-color: #1b5e20;
+            --border-color: #a5d6a7;
+            --shadow: 0 4px 12px rgba(76, 175, 80, 0.15);
+            --accent-color: #ff8a65;
+        }
+
+        body.royal-mode {
+            --primary-color: #9c27b0;
+            --secondary-color: #ba68c8;
+            --bg-color: #f3e5f5;
+            --card-bg: #ffffff;
+            --text-color: #4a148c;
+            --border-color: #ce93d8;
+            --shadow: 0 4px 12px rgba(156, 39, 176, 0.15);
+            --accent-color: #ff9800;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        button.delete-btn {
+            background-color: var(--accent-color);
+        }
+
+        button.delete-btn:hover {
+            background-color: #ff4757;
+        }
+
+        .theme-toggle {
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+        }
+
+        .theme-selector {
+            position: relative;
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 0.8rem;
+            margin-top: 0.5rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 150px;
+            z-index: 100;
+        }
+
+        .theme-menu.active {
+            display: flex;
+        }
+
+        .theme-option {
+            padding: 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .theme-option:hover {
+            background-color: var(--border-color);
+        }
+
+        .theme-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .theme-default .theme-color {
+            background: linear-gradient(45deg, #6d5dfc, #8f7ffb);
+        }
+
+        .theme-dark .theme-color {
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+        }
+
+        .theme-nature .theme-color {
+            background: linear-gradient(45deg, #4caf50, #81c784);
+        }
+
+        .theme-royal .theme-color {
+            background: linear-gradient(45deg, #9c27b0, #ba68c8);
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            padding: 1rem;
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.7rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .entries-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+
+        .entry-item {
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .entry-item:hover {
+            background-color: var(--border-color);
+            transform: translateX(5px);
+        }
+
+        .entry-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .entry-date {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 0.3rem;
+        }
+
+        .entry-preview {
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .entry-mood {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .entry-editor {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        #entry-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            width: 70%;
+        }
+
+        #entry-content {
+            min-height: 300px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            resize: vertical;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .mood-option {
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.2s ease;
+        }
+
+        .mood-option:hover {
+            transform: scale(1.2);
+        }
+
+        .mood-option.active {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .stats {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stats h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-color);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            #entry-title {
+                width: 100%;
+            }
+            
+            .editor-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-book"></i>
+            <span>My Personal Diary</span>
+        </div>
+        <div class="controls">
+            <button id="new-entry-btn">
+                <i class="fas fa-plus"></i>
+                New Entry
+            </button>
+            <button id="save-btn">
+                <i class="fas fa-save"></i>
+                Save
+            </button>
+            <div class="theme-selector">
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-palette"></i>
+                    Change Theme
+                </button>
+                <div class="theme-menu" id="theme-menu">
+                    <div class="theme-option theme-default" data-theme="default">
+                        <span class="theme-color"></span>
+                        <span>Default</span>
+                    </div>
+                    <div class="theme-option theme-dark" data-theme="dark-mode">
+                        <span class="theme-color"></span>
+                        <span>Dark Mode</span>
+                    </div>
+                    <div class="theme-option theme-nature" data-theme="nature-mode">
+                        <span class="theme-color"></span>
+                        <span>Nature</span>
+                    </div>
+                    <div class="theme-option theme-royal" data-theme="royal-mode">
+                        <span class="theme-color"></span>
+                        <span>Royal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="Search entries...">
+                <button id="search-btn" title="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            
+            <h3>Recent Entries</h3>
+            <div class="entries-list" id="entries-list">
+                <!-- Entries will be populated here -->
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section class="entry-editor">
+                <div class="editor-header">
+                    <input type="text" id="entry-title" placeholder="Entry Title">
+                    <div class="mood-selector">
+                        <span>Mood:</span>
+                        <div class="mood-option" data-mood="happy">😊</div>
+                        <div class="mood-option" data-mood="neutral">😐</div>
+                        <div class="mood-option" data-mood="sad">😔</div>
+                        <div class="mood-option" data-mood="excited">🤩</div>
+                        <div class="mood-option" data-mood="love">🥰</div>
+                    </div>
+                </div>
+                <textarea id="entry-content" placeholder="Write your thoughts here..."></textarea>
+                <div class="editor-actions">
+                    <button id="delete-btn" class="delete-btn">
+                        <i class="fas fa-trash"></i>
+                        Delete Entry
+                    </button>
+                </div>
+            </section>
+
+            <section class="stats">
+                <h3>Diary Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-entries">0</div>
+                        <div class="stat-label">Total Entries</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="streak-days">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avg-entries">0</div>
+                        <div class="stat-label">Avg. per Week</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="last-activity">-</div>
+                        <div class="stat-label">Last Activity</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p>My Personal Diary &copy; 2023 | Your private thoughts are always safe here</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeMenu = document.getElementById('theme-menu');
+            const newEntryBtn = document.getElementById('new-entry-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const deleteBtn = document.getElementById('delete-btn');
+            const entryTitle = document.getElementById('entry-title');
+            const entryContent = document.getElementById('entry-content');
+            const entriesList = document.getElementById('entries-list');
+            const searchInput = document.getElementById('search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const moodOptions = document.querySelectorAll('.mood-option');
+            const totalEntriesEl = document.getElementById('total-entries');
+            const streakDaysEl = document.getElementById('streak-days');
+            const avgEntriesEl = document.getElementById('avg-entries');
+            const lastActivityEl = document.getElementById('last-activity');
+            const themeOptions = document.querySelectorAll('.theme-option');
+            
+            // State variables
+            let currentEntryId = null;
+            let currentMood = 'neutral';
+            let entries = JSON.parse(localStorage.getItem('diaryEntries')) || [];
+            
+            // Initialize
+            updateEntriesList();
+            updateStats();
+            loadEntry(entries[0]?.id || null);
+            setMood('neutral');
+            
+            // Theme toggle functionality
+            themeToggle.addEventListener('click', function() {
+                themeMenu.classList.toggle('active');
+            });
+            
+            // Theme selection
+            themeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const theme = this.dataset.theme;
+                    document.body.className = theme;
+                    themeMenu.classList.remove('active');
+                    
+                    // Save theme preference
+                    localStorage.setItem('diaryTheme', theme);
+                });
+            });
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('diaryTheme');
+            if (savedTheme) {
+                document.body.className = savedTheme;
+            }
+            
+            // New entry functionality
+            newEntryBtn.addEventListener('click', createNewEntry);
+            
+            // Save entry functionality
+            saveBtn.addEventListener('click', saveEntry);
+            
+            // Delete entry functionality
+            deleteBtn.addEventListener('click', deleteEntry);
+            
+            // Search functionality
+            searchBtn.addEventListener('click', searchEntries);
+            searchInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    searchEntries();
+                }
+            });
+            
+            // Mood selection
+            moodOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    setMood(this.dataset.mood);
+                });
+            });
+            
+            // Function to create a new entry
+            function createNewEntry() {
+                currentEntryId = Date.now().toString();
+                entryTitle.value = '';
+                entryContent.value = '';
+                setMood('neutral');
+                
+                // Add to entries list immediately with current date
+                const now = new Date();
+                const dateString = now.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                // Add temporary entry (will be saved properly when user clicks save)
+                const newEntry = {
+                    id: currentEntryId,
+                    title: 'New Entry',
+                    content: '',
+                    date: dateString,
+                    timestamp: now.getTime(),
+                    mood: 'neutral'
+                };
+                
+                entries.unshift(newEntry);
+                updateEntriesList();
+                loadEntry(currentEntryId);
+            }
+            
+            // Function to save the current entry
+            function saveEntry() {
+                if (!currentEntryId) {
+                    currentEntryId = Date.now().toString();
+                }
+                
+                const now = new Date();
+                const dateString = now.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                const entryIndex = entries.findIndex(entry => entry.id === currentEntryId);
+                
+                if (entryIndex !== -1) {
+                    // Update existing entry
+                    entries[entryIndex].title = entryTitle.value || 'Untitled Entry';
+                    entries[entryIndex].content = entryContent.value;
+                    entries[entryIndex].date = dateString;
+                    entries[entryIndex].timestamp = now.getTime();
+                    entries[entryIndex].mood = currentMood;
+                } else {
+                    // Create new entry
+                    entries.unshift({
+                        id: currentEntryId,
+                        title: entryTitle.value || 'Untitled Entry',
+                        content: entryContent.value,
+                        date: dateString,
+                        timestamp: now.getTime(),
+                        mood: currentMood
+                    });
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('diaryEntries', JSON.stringify(entries));
+                
+                // Update UI
+                updateEntriesList();
+                updateStats();
+                
+                // Show confirmation
+                showNotification('Entry saved successfully!');
+            }
+            
+            // Function to delete the current entry
+            function deleteEntry() {
+                if (!currentEntryId) {
+                    showNotification('No entry to delete!');
+                    return;
+                }
+                
+                if (confirm('Are you sure you want to delete this entry? This action cannot be undone.')) {
+                    const entryIndex = entries.findIndex(entry => entry.id === currentEntryId);
+                    
+                    if (entryIndex !== -1) {
+                        entries.splice(entryIndex, 1);
+                        
+                        // Save to localStorage
+                        localStorage.setItem('diaryEntries', JSON.stringify(entries));
+                        
+                        // Update UI
+                        updateEntriesList();
+                        updateStats();
+                        
+                        // Clear editor
+                        entryTitle.value = '';
+                        entryContent.value = '';
+                        currentEntryId = null;
+                        
+                        showNotification('Entry deleted successfully!');
+                    }
+                }
+            }
+            
+            // Function to load an entry into the editor
+            function loadEntry(entryId) {
+                const entry = entries.find(entry => entry.id === entryId);
+                
+                if (entry) {
+                    currentEntryId = entryId;
+                    entryTitle.value = entry.title;
+                    entryContent.value = entry.content;
+                    setMood(entry.mood);
+                    
+                    // Highlight active entry in the list
+                    document.querySelectorAll('.entry-item').forEach(item => {
+                        if (item.dataset.id === entryId) {
+                            item.classList.add('active');
+                        } else {
+                            item.classList.remove('active');
+                        }
+                    });
+                }
+            }
+            
+            // Function to set the current mood
+            function setMood(mood) {
+                currentMood = mood;
+                
+                // Update UI
+                moodOptions.forEach(option => {
+                    if (option.dataset.mood === mood) {
+                        option.classList.add('active');
+                    } else {
+                        option.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Function to update the entries list
+            function updateEntriesList() {
+                entriesList.innerHTML = '';
+                
+                if (entries.length === 0) {
+                    const emptyState = document.createElement('div');
+                    emptyState.className = 'empty-state';
+                    emptyState.innerHTML = `
+                        <i class="fas fa-book-open"></i>
+                        <p>No entries yet. Start writing your story!</p>
+                    `;
+                    entriesList.appendChild(emptyState);
+                    return;
+                }
+                
+                // Sort entries by timestamp (newest first)
+                entries.sort((a, b) => b.timestamp - a.timestamp);
+                
+                entries.forEach(entry => {
+                    const entryEl = document.createElement('div');
+                    entryEl.className = 'entry-item';
+                    entryEl.dataset.id = entry.id;
+                    
+                    entryEl.innerHTML = `
+                        <div class="entry-date">${entry.date}</div>
+                        <div class="entry-preview">${entry.title}</div>
+                        <div class="entry-mood">${getMoodEmoji(entry.mood)}</div>
+                    `;
+                    
+                    entryEl.addEventListener('click', function() {
+                        loadEntry(entry.id);
+                    });
+                    
+                    entriesList.appendChild(entryEl);
+                });
+            }
+            
+            // Function to get mood emoji
+            function getMoodEmoji(mood) {
+                const moodMap = {
+                    'happy': '😊',
+                    'neutral': '😐',
+                    'sad': '😔',
+                    'excited': '🤩',
+                    'love': '🥰'
+                };
+                
+                return moodMap[mood] || '📝';
+            }
+            
+            // Function to search entries
+            function searchEntries() {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                if (!searchTerm) {
+                    updateEntriesList();
+                    return;
+                }
+                
+                const filteredEntries = entries.filter(entry => 
+                    entry.title.toLowerCase().includes(searchTerm) || 
+                    entry.content.toLowerCase().includes(searchTerm)
+                );
+                
+                entriesList.innerHTML = '';
+                
+                if (filteredEntries.length === 0) {
+                    const emptyState = document.createElement('div');
+                    emptyState.className = 'empty-state';
+                    emptyState.innerHTML = `
+                        <i class="fas fa-search"></i>
+                        <p>No entries found matching your search.</p>
+                    `;
+                    entriesList.appendChild(emptyState);
+                    return;
+                }
+                
+                filteredEntries.forEach(entry => {
+                    const entryEl = document.createElement('div');
+                    entryEl.className = 'entry-item';
+                    entryEl.dataset.id = entry.id;
+                    
+                    entryEl.innerHTML = `
+                        <div class="entry-date">${entry.date}</div>
+                        <div class="entry-preview">${entry.title}</div>
+                        <div class="entry-mood">${getMoodEmoji(entry.mood)}</div>
+                    `;
+                    
+                    entryEl.addEventListener('click', function() {
+                        loadEntry(entry.id);
+                    });
+                    
+                    entriesList.appendChild(entryEl);
+                });
+            }
+            
+            // Function to update statistics
+            function updateStats() {
+                // Total entries
+                totalEntriesEl.textContent = entries.length;
+                
+                // Calculate streak (simplified)
+                if (entries.length > 0) {
+                    // Sort by timestamp (newest first)
+                    const sortedEntries = [...entries].sort((a, b) => b.timestamp - a.timestamp);
+                    
+                    // Simple streak calculation (just for demo)
+                    const today = new Date();
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    
+                    const hasToday = sortedEntries.some(entry => {
+                        const entryDate = new Date(entry.timestamp);
+                        return entryDate.toDateString() === today.toDateString();
+                    });
+                    
+                    const hasYesterday = sortedEntries.some(entry => {
+                        const entryDate = new Date(entry.timestamp);
+                        return entryDate.toDateString() === yesterday.toDateString();
+                    });
+                    
+                    streakDaysEl.textContent = hasToday ? (hasYesterday ? '2' : '1') : '0';
+                    
+                    // Last activity
+                    const lastEntryDate = new Date(sortedEntries[0].timestamp);
+                    lastActivityEl.textContent = lastEntryDate.toLocaleDateString();
+                    
+                    // Average entries per week (simplified)
+                    if (entries.length > 1) {
+                        const oldestEntry = new Date(sortedEntries[sortedEntries.length - 1].timestamp);
+                        const weeksDiff = (today - oldestEntry) / (1000 * 60 * 60 * 24 * 7);
+                        avgEntriesEl.textContent = (entries.length / Math.max(1, weeksDiff)).toFixed(1);
+                    } else {
+                        avgEntriesEl.textContent = entries.length;
+                    }
+                } else {
+                    streakDaysEl.textContent = '0';
+                    lastActivityEl.textContent = '-';
+                    avgEntriesEl.textContent = '0';
+                }
+            }
+            
+            // Function to show notification
+            function showNotification(message) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.textContent = message;
+                notification.style.position = 'fixed';
+                notification.style.bottom = '20px';
+                notification.style.right = '20px';
+                notification.style.backgroundColor = 'var(--primary-color)';
+                notification.style.color = 'white';
+                notification.style.padding = '12px 20px';
+                notification.style.borderRadius = '8px';
+                notification.style.boxShadow = 'var(--shadow)';
+                notification.style.zIndex = '1000';
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(20px)';
+                notification.style.transition = 'opacity 0.3s, transform 0.3s';
+                
+                document.body.appendChild(notification);
+                
+                // Animate in
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                    notification.style.transform = 'translateY(0)';
+                }, 10);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // Close theme menu when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!themeToggle.contains(event.target) && !themeMenu.contains(event.target)) {
+                    themeMenu.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
